@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -7,52 +8,85 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;padding:20px;
+ margin:0;padding:18px;
  background:linear-gradient(145deg,#102b29,#183d38);
  color:#fff;font-family:Arial,sans-serif;
  text-align:center;min-height:100vh
 }
 main{max-width:520px;margin:auto}
-h1{font-size:28px;color:#f5d78c}
+h1{font-size:27px;color:#f5d78c}
+h2{color:#f5d78c;font-size:22px}
 .card{
  background:#ffffff12;border:1px solid #ffffff35;
- border-radius:20px;padding:22px;margin:18px 0
+ border-radius:20px;padding:20px;margin:16px 0
 }
-#question{font-size:23px;line-height:1.45;min-height:110px}
+#question{font-size:22px;line-height:1.45;min-height:90px}
 button{
- border:0;border-radius:14px;padding:15px 20px;
+ border:0;border-radius:14px;padding:14px 18px;
  margin:6px;font-size:16px;font-weight:bold;
- background:#e9c77e;color:#17332e
+ background:#e9c77e;color:#17332e;cursor:pointer
 }
 button.secondary{background:#ffffff20;color:white}
 button:disabled{opacity:.5}
-#answer{
- width:100%;min-height:90px;padding:14px;
- border-radius:12px;border:1px solid #ddd;
- font-size:17px;margin-top:12px
+input,textarea,select{
+ width:100%;padding:13px;border-radius:12px;
+ border:1px solid #ddd;font-size:17px;margin:7px 0;
+ background:white;color:#17332e
 }
+#answer{min-height:95px}
 #status{color:#f5d78c;min-height:25px}
 .small{opacity:.75;font-size:13px}
+.hidden{display:none!important}
+.player-name{font-weight:bold;color:#f5d78c;font-size:20px}
+.result{
+ text-align:left;padding:12px;margin:10px 0;
+ background:#ffffff12;border-radius:12px;line-height:1.5
+}
 </style>
 </head>
 <body>
 <main>
+
 <h1>✨ Наш новогодний вечер ✨</h1>
 <p>Игра воспоминаний, улыбок и историй</p>
 
+<!-- РЕГИСТРАЦИЯ -->
+<section id="setup" class="card">
+<h2>Кто сегодня играет?</h2>
+<p>Сначала определим состав участников.</p>
+
+<label for="playerCount">Количество игроков</label>
+<select id="playerCount" onchange="createNameFields()">
+<option value="2">2 игрока</option>
+<option value="3">3 игрока</option>
+<option value="4">4 игрока</option>
+<option value="5">5 игроков</option>
+<option value="6">6 игроков</option>
+</select>
+
+<div id="nameFields"></div>
+
+<button onclick="startGame()">Начать новогоднюю игру 🎄</button>
+<p class="small">Имена можно менять перед каждой новой игрой.</p>
+</section>
+
+<!-- ИГРА -->
+<section id="game" class="hidden">
+
 <div class="card">
 <p class="small" id="progress">Вопрос 1</p>
+<p class="small">Сейчас отвечает:</p>
+<div id="activePlayer" class="player-name"></div>
 <div id="question">Начинаем наш вечер?</div>
-<p id="status">Нажмите «Начать игру»</p>
+<p id="status">Ваш ход!</p>
 </div>
 
 <div class="card">
-<button onclick="startGame()">Начать игру</button>
-<br>
 <button onclick="listen()">🎙 Ответить голосом</button>
-<button class="secondary" onclick="nextQuestion()">Следующий вопрос →</button>
-<textarea id="answer" placeholder="Здесь появится распознанный ответ. Можно также написать его вручную."></textarea>
+<textarea id="answer" placeholder="Ответ появится здесь. Можно также написать его вручную."></textarea>
 <p class="small">Голосовой ответ автоматически преобразуется в текст.</p>
+
+<button onclick="saveAndNext()">Сохранить ответ и дальше →</button>
 </div>
 
 <div class="card">
@@ -60,52 +94,145 @@ button:disabled{opacity:.5}
 <button class="secondary" onclick="showAnswer()">Показать ответ</button>
 <div id="saved"></div>
 </div>
+
+</section>
+
+<!-- ИТОГИ -->
+<section id="final" class="hidden">
+<div class="card">
+<h2>🎉 Наш новогодний итог!</h2>
+<div id="summary"></div>
+<h2>🥂 С Новым годом!</h2>
+<p>
+Самое главное не то, кто лучше помнит прошлое,
+а то, сколько интересного вы ещё успеете
+вместе придумать!
+</p>
+<p>Пусть впереди будет больше путешествий,
+смеха, неожиданных приключений и счастливых дней!
+</p>
+</div>
+<button onclick="newGame()">Начать новую игру</button>
+</section>
+
 </main>
 
 <script>
 const questions = [
 "Какое наше совместное путешествие ты вспоминаешь с особенной улыбкой?",
 "Вспомни нашу поездку в Крым. Как ты появилась в номере и удивила Дерасимова?",
-"Какое моё поведение когда-то заставило тебя смеяться до слёз?",
+"Какое поведение другого участника когда-то заставило тебя смеяться до слёз?",
 "Какой наш совместный день ты хотела бы прожить ещё раз?",
 "Какое неожиданное приключение стало нашей семейной историей?",
 "В какой момент мы чувствовали себя настоящей командой?",
-"Какой мой поступок тебя приятно удивил?",
+"Какой поступок другого участника тебя приятно удивил?",
 "Что из нашего прошлого сегодня кажется особенно забавным?",
 "Какую поездку нам обязательно стоит повторить?",
 "За что мы можем сегодня поднять бокалы и улыбнуться друг другу?"
 ];
 
+let players=[];
 let current=0;
-let recognition=null;
 let history=[];
+let recognition=null;
+let gameStarted=false;
+
+const STORAGE_KEY="newYearGame2026";
+
+function createNameFields(){
+ const count=Number(document.getElementById("playerCount").value);
+ const container=document.getElementById("nameFields");
+ container.innerHTML="";
+
+ for(let i=0;i<count;i++){
+  const input=document.createElement("input");
+  input.type="text";
+  input.id="player"+i;
+  input.placeholder="Имя игрока "+(i+1);
+  input.autocomplete="off";
+  container.appendChild(input);
+ }
+}
 
 function startGame(){
+ const count=Number(document.getElementById("playerCount").value);
+ const names=[];
+
+ for(let i=0;i<count;i++){
+  const name=document.getElementById("player"+i).value.trim();
+  if(!name){
+   alert("Введите имя игрока "+(i+1));
+   return;
+  }
+  names.push(name);
+ }
+
+ players=names.map(name=>({name:name}));
  current=0;
- document.getElementById("answer").value="";
+ history=[];
+ gameStarted=true;
+
+ document.getElementById("setup").classList.add("hidden");
+ document.getElementById("final").classList.add("hidden");
+ document.getElementById("game").classList.remove("hidden");
+
+ saveState();
  render();
 }
 
 function render(){
+ if(current>=questions.length){
+  finishGame();
+  return;
+ }
+
+ const playerIndex=current%players.length;
+
  document.getElementById("question").textContent=questions[current];
  document.getElementById("progress").textContent=
  "Вопрос "+(current+1)+" из "+questions.length;
+
+ document.getElementById("activePlayer").textContent=
+ players[playerIndex].name;
+
  document.getElementById("status").textContent="Ваш ход!";
  document.getElementById("answer").value="";
+ document.getElementById("saved").textContent="";
 }
 
-function nextQuestion(){
+function saveAndNext(){
  const answer=document.getElementById("answer").value.trim();
- if(answer) history.push({question:questions[current],answer});
- if(current<questions.length-1){
- current++;
- render();
- }else{
- document.getElementById("question").textContent=
- "🎉 Вы прошли все вопросы! Спасибо за этот вечер!";
- document.getElementById("status").textContent="Игра завершена";
- document.getElementById("progress").textContent="Финал";
+
+ if(!answer){
+  document.getElementById("status").textContent=
+  "Сначала запишите ответ";
+  return;
  }
+
+ const player=players[current%players.length];
+
+ history.push({
+  question:questions[current],
+  player:player.name,
+  answer:answer
+ });
+
+ current++;
+ saveState();
+ render();
+}
+
+function showAnswer(){
+ const answer=document.getElementById("answer").value.trim();
+
+ if(!answer){
+  document.getElementById("status").textContent=
+  "Сначала запишите ответ";
+  return;
+ }
+
+ document.getElementById("saved").textContent=
+ "Ответ: "+answer;
 }
 
 function repeatQuestion(){
@@ -114,10 +241,13 @@ function repeatQuestion(){
 
 function speak(text){
  if(!("speechSynthesis" in window)){
- document.getElementById("status").textContent="Озвучивание не поддерживается";
- return;
+  document.getElementById("status").textContent=
+  "Озвучивание не поддерживается";
+  return;
  }
+
  speechSynthesis.cancel();
+
  const msg=new SpeechSynthesisUtterance(text);
  msg.lang="ru-RU";
  speechSynthesis.speak(msg);
@@ -126,44 +256,164 @@ function speak(text){
 function listen(){
  const SpeechRecognition=
  window.SpeechRecognition||window.webkitSpeechRecognition;
+
  if(!SpeechRecognition){
- document.getElementById("status").textContent=
- "Браузер не поддерживает распознавание. Используйте ручной ввод.";
- return;
+  document.getElementById("status").textContent=
+  "Браузер не поддерживает распознавание. Используйте ручной ввод.";
+  return;
  }
- if(recognition) recognition.stop();
+
+ if(recognition){
+  try{recognition.stop()}catch(e){}
+ }
+
  recognition=new SpeechRecognition();
  recognition.lang="ru-RU";
  recognition.continuous=false;
  recognition.interimResults=true;
 
  recognition.onstart=()=>{
- document.getElementById("status").textContent="🎙 Слушаю...";
+  document.getElementById("status").textContent="🎙 Слушаю...";
  };
+
  recognition.onresult=(event)=>{
- let result="";
- for(let i=0;i<event.results.length;i++)
- result+=event.results[i][0].transcript;
- document.getElementById("answer").value=result;
+  let result="";
+  for(let i=0;i<event.results.length;i++){
+   result+=event.results[i][0].transcript;
+  }
+  document.getElementById("answer").value=result;
  };
+
  recognition.onerror=(event)=>{
- document.getElementById("status").textContent=
- "Ошибка распознавания: "+event.error;
+  document.getElementById("status").textContent=
+  "Ошибка распознавания: "+event.error;
  };
+
  recognition.onend=()=>{
- document.getElementById("status").textContent="Ответ записан";
+  document.getElementById("status").textContent="Ответ записан";
  };
- recognition.start();
+
+ try{
+  recognition.start();
+ }catch(e){
+  document.getElementById("status").textContent=
+  "Не удалось запустить микрофон. Попробуйте ещё раз.";
+ }
 }
 
-function showAnswer(){
- const answer=document.getElementById("answer").value.trim();
- if(!answer){
- document.getElementById("status").textContent="Сначала запишите ответ";
- return;
+function finishGame(){
+ gameStarted=false;
+
+ document.getElementById("game").classList.add("hidden");
+ document.getElementById("final").classList.remove("hidden");
+
+ let html="<p>Сегодня в нашей игре участвовали:</p>";
+
+ html+="<p><b>"+players.map(p=>escapeHtml(p.name)).join(", ")+"</b></p>";
+
+ html+="<p>Всего записано ответов: <b>"+history.length+"</b>.</p>";
+
+ html+="<h3>🏆 Наши номинации</h3>";
+
+ if(history.length>0){
+  const longest=history.reduce((a,b)=>
+   b.answer.length>a.answer.length?b:a
+  );
+
+  html+="<div class='result'>🎤 <b>Самый обстоятельный рассказчик:</b><br>"+
+  escapeHtml(longest.player)+"</div>";
+
+  const shortest=history.reduce((a,b)=>
+   b.answer.length<a.answer.length?b:a
+  );
+
+  html+="<div class='result'>⚡ <b>Мастер краткости:</b><br>"+
+  escapeHtml(shortest.player)+"</div>";
  }
- document.getElementById("saved").textContent="Ответ: "+answer;
+
+ html+="<div class='result'>❤️ <b>Главная номинация:</b><br>"+
+ "За участие, общие воспоминания и готовность создавать новые истории — всем участникам!</div>";
+
+ html+="<h3>Наши ответы</h3>";
+
+ history.forEach((item,index)=>{
+  html+="<div class='result'><b>"+(index+1)+". "+
+  escapeHtml(item.player)+"</b><br>"+
+  escapeHtml(item.question)+"<br><i>"+
+  escapeHtml(item.answer)+"</i></div>";
+ });
+
+ document.getElementById("summary").innerHTML=html;
+
+ localStorage.removeItem(STORAGE_KEY);
 }
+
+function escapeHtml(text){
+ return String(text).replace(/[&<>"']/g,function(char){
+  return {
+   "&":"&amp;",
+   "<":"&lt;",
+   ">":"&gt;",
+   '"':"&quot;",
+   "'":"&#039;"
+  }[char];
+ });
+}
+
+function saveState(){
+ try{
+  localStorage.setItem(STORAGE_KEY,JSON.stringify({
+   players:players,
+   current:current,
+   history:history,
+   gameStarted:gameStarted
+  }));
+ }catch(e){
+  document.getElementById("status").textContent=
+  "Не удалось сохранить игру в браузере";
+ }
+}
+
+function restoreGame(){
+ try{
+  const data=JSON.parse(localStorage.getItem(STORAGE_KEY));
+
+  if(!data||!data.gameStarted||!data.players.length)return;
+
+  if(confirm("Найдена незавершённая игра. Продолжить?")){
+   players=data.players;
+   current=data.current;
+   history=data.history;
+   gameStarted=true;
+
+   document.getElementById("setup").classList.add("hidden");
+   document.getElementById("game").classList.remove("hidden");
+   render();
+  }else{
+   localStorage.removeItem(STORAGE_KEY);
+  }
+ }catch(e){
+  localStorage.removeItem(STORAGE_KEY);
+ }
+}
+
+function newGame(){
+ localStorage.removeItem(STORAGE_KEY);
+
+ players=[];
+ history=[];
+ current=0;
+ gameStarted=false;
+
+ document.getElementById("final").classList.add("hidden");
+ document.getElementById("game").classList.add("hidden");
+ document.getElementById("setup").classList.remove("hidden");
+
+ createNameFields();
+}
+
+createNameFields();
+restoreGame();
 </script>
 </body>
 </html>
