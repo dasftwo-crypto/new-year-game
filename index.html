@@ -1,1 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Наш новогодний вечер</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;
+ background:linear-gradient(145deg,#102b29,#183d38);
+ color:#fff;font-family:Arial,sans-serif;
+ text-align:center;min-height:100vh
+}
+main{max-width:520px;margin:auto}
+h1{font-size:28px;color:#f5d78c}
+.card{
+ background:#ffffff12;border:1px solid #ffffff35;
+ border-radius:20px;padding:22px;margin:18px 0
+}
+#question{font-size:23px;line-height:1.45;min-height:110px}
+button{
+ border:0;border-radius:14px;padding:15px 20px;
+ margin:6px;font-size:16px;font-weight:bold;
+ background:#e9c77e;color:#17332e
+}
+button.secondary{background:#ffffff20;color:white}
+button:disabled{opacity:.5}
+#answer{
+ width:100%;min-height:90px;padding:14px;
+ border-radius:12px;border:1px solid #ddd;
+ font-size:17px;margin-top:12px
+}
+#status{color:#f5d78c;min-height:25px}
+.small{opacity:.75;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>✨ Наш новогодний вечер ✨</h1>
+<p>Игра воспоминаний, улыбок и историй</p>
 
+<div class="card">
+<p class="small" id="progress">Вопрос 1</p>
+<div id="question">Начинаем наш вечер?</div>
+<p id="status">Нажмите «Начать игру»</p>
+</div>
+
+<div class="card">
+<button onclick="startGame()">Начать игру</button>
+<br>
+<button onclick="listen()">🎙 Ответить голосом</button>
+<button class="secondary" onclick="nextQuestion()">Следующий вопрос →</button>
+<textarea id="answer" placeholder="Здесь появится распознанный ответ. Можно также написать его вручную."></textarea>
+<p class="small">Голосовой ответ автоматически преобразуется в текст.</p>
+</div>
+
+<div class="card">
+<button class="secondary" onclick="repeatQuestion()">↻ Повторить вопрос</button>
+<button class="secondary" onclick="showAnswer()">Показать ответ</button>
+<div id="saved"></div>
+</div>
+</main>
+
+<script>
+const questions = [
+"Какое наше совместное путешествие ты вспоминаешь с особенной улыбкой?",
+"Вспомни нашу поездку в Крым. Как ты появилась в номере и удивила Дерасимова?",
+"Какое моё поведение когда-то заставило тебя смеяться до слёз?",
+"Какой наш совместный день ты хотела бы прожить ещё раз?",
+"Какое неожиданное приключение стало нашей семейной историей?",
+"В какой момент мы чувствовали себя настоящей командой?",
+"Какой мой поступок тебя приятно удивил?",
+"Что из нашего прошлого сегодня кажется особенно забавным?",
+"Какую поездку нам обязательно стоит повторить?",
+"За что мы можем сегодня поднять бокалы и улыбнуться друг другу?"
+];
+
+let current=0;
+let recognition=null;
+let history=[];
+
+function startGame(){
+ current=0;
+ document.getElementById("answer").value="";
+ render();
+}
+
+function render(){
+ document.getElementById("question").textContent=questions[current];
+ document.getElementById("progress").textContent=
+ "Вопрос "+(current+1)+" из "+questions.length;
+ document.getElementById("status").textContent="Ваш ход!";
+ document.getElementById("answer").value="";
+}
+
+function nextQuestion(){
+ const answer=document.getElementById("answer").value.trim();
+ if(answer) history.push({question:questions[current],answer});
+ if(current<questions.length-1){
+ current++;
+ render();
+ }else{
+ document.getElementById("question").textContent=
+ "🎉 Вы прошли все вопросы! Спасибо за этот вечер!";
+ document.getElementById("status").textContent="Игра завершена";
+ document.getElementById("progress").textContent="Финал";
+ }
+}
+
+function repeatQuestion(){
+ speak(questions[current]);
+}
+
+function speak(text){
+ if(!("speechSynthesis" in window)){
+ document.getElementById("status").textContent="Озвучивание не поддерживается";
+ return;
+ }
+ speechSynthesis.cancel();
+ const msg=new SpeechSynthesisUtterance(text);
+ msg.lang="ru-RU";
+ speechSynthesis.speak(msg);
+}
+
+function listen(){
+ const SpeechRecognition=
+ window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){
+ document.getElementById("status").textContent=
+ "Браузер не поддерживает распознавание. Используйте ручной ввод.";
+ return;
+ }
+ if(recognition) recognition.stop();
+ recognition=new SpeechRecognition();
+ recognition.lang="ru-RU";
+ recognition.continuous=false;
+ recognition.interimResults=true;
+
+ recognition.onstart=()=>{
+ document.getElementById("status").textContent="🎙 Слушаю...";
+ };
+ recognition.onresult=(event)=>{
+ let result="";
+ for(let i=0;i<event.results.length;i++)
+ result+=event.results[i][0].transcript;
+ document.getElementById("answer").value=result;
+ };
+ recognition.onerror=(event)=>{
+ document.getElementById("status").textContent=
+ "Ошибка распознавания: "+event.error;
+ };
+ recognition.onend=()=>{
+ document.getElementById("status").textContent="Ответ записан";
+ };
+ recognition.start();
+}
+
+function showAnswer(){
+ const answer=document.getElementById("answer").value.trim();
+ if(!answer){
+ document.getElementById("status").textContent="Сначала запишите ответ";
+ return;
+ }
+ document.getElementById("saved").textContent="Ответ: "+answer;
+}
+</script>
+</body>
+</html>
